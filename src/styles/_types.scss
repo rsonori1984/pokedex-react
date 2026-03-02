@@ -1,0 +1,31 @@
+$type-colors: (
+  fire: #f57d31,
+  water: #6493eb,
+  grass: #74cb48,
+  electric: #f9cf30,
+  bug: #a7b723,
+  normal: #aaa67f,
+  poison: #a43e9e,
+  ground: #dec16b,
+  fairy: #e69eac,
+  fighting: #c12239,
+  psychic: #fb5584,
+  rock: #b69e31,
+  ghost: #70559b,
+  ice: #9ad6df,
+  dragon: #7037ff,
+  dark: #75574c,
+  steel: #b7b9d0,
+  flying: #a891ec
+);
+
+@each $type, $color in $type-colors {
+  .type-#{$type} {
+    background-color: $color;
+    color: white;
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    text-transform: capitalize;
+  }
+}

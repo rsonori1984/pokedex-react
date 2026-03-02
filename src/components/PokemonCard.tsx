@@ -5,6 +5,7 @@ import type { PokemonListItem, PokemonDetails } from "../types/pokemon";
 // import { useEffect, useState } from 'react';
 // import { getPokemonByName } from '../services/pokemonService';
 // import { ProgressSpinner } from "primereact/progressspinner";
+import "./PokemonCard.scss";
 
 
 interface PokemonCardProps {
@@ -19,41 +20,13 @@ const getIdFromUrl = (url: string): string => {
 };
 
 const id = getIdFromUrl(pokemon.url);
-
-
-//   const [pokemonImg, setPokemon] = useState<PokemonDetails | null>(null);
-    // const [loading, setLoading] = useState(true);
-//   useEffect(() => {
-//     async function load() {
-//       if (!pokemon.name) return;
-
-//       try {
-//         const data = await getPokemonByName(pokemon.name);
-//         // setPokemon(data);
-//       } catch (error) {
-//         console.error(error);
-//       } finally {
-//         setLoading(false);
-//       }
-//     }
-
-//     load();
-//   }, [pokemon.name]);
-//  if (loading) {
-//     return (
-//       <div className="flex justify-content-center mt-5">
-//         <ProgressSpinner />
-//       </div>
-//     );
-//   }
-
   return (
-    <Card title={pokemon.name} className="m-2">
-        {/* <img src={pokemonImg?.sprites.front_default || pokemon.name} alt={pokemon.name} /> */}
+    <Card title={pokemon.name} className="m-2 pokemon-card">
         <img
-  src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`}
-  alt={pokemon.name}
-/>
+          src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`}
+          alt={pokemon.name}
+          className="pokemon-image"
+        />
       <Button 
         label="Detalhes" 
         icon="pi pi-search" 

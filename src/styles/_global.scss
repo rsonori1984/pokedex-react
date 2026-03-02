@@ -1,0 +1,30 @@
+@use "./variables" as *;
+// @use "./variables";
+// @use "./types";
+
+@use "./types";
+@use "./theme";
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+// body {
+//   margin: 0;
+//   font-family: "Segoe UI", sans-serif;
+//   background-color: $background-color;
+//   width: 100%;
+// }
+
+h1 {
+  color: $primary-color;
+}
+.pokedex-page{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}

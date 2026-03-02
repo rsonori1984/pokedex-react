@@ -4,6 +4,7 @@ import PokemonCard from "../components/PokemonCard";
 import { Paginator } from "primereact/paginator";
 
 import type { PokemonListItem } from "../types/pokemon";
+import "./Home.scss";
 
 
 
@@ -25,15 +26,21 @@ const [pokemons, setPokemons] = useState<PokemonListItem[]>([]);
   };
 
   return (
-    <div>
-      <h1 className="text-center">Pokédex</h1>
+    <div className="pokedex-page">
 
-      <div className="grid">
-        {pokemons.map((pokemon) => (
-          <div key={pokemon.name} className="col-12 md:col-4 lg:col-3">
-            <PokemonCard pokemon={pokemon} />
-          </div>
-        ))}
+      <h1 className="pokedex-title">Pokédex</h1>
+      <Paginator
+        first={first}
+        rows={rows}
+        totalRecords={total}
+        onPageChange={(e) => setFirst(e.first)}
+      />
+      <div className="pokedex-container">
+        <div className="pokemon-grid">
+          {pokemons.map((pokemon) => (
+            <PokemonCard key={pokemon.name} pokemon={pokemon} />
+          ))}
+        </div>
       </div>
 
       <Paginator

@@ -64,23 +64,24 @@ const [pokemon, setPokemon] = useState<PokemonDetailsType | null>(null);
 
   return (
     <div className="flex justify-content-center mt-5">
-      <Card title={pokemon.name.toUpperCase()} className="w-25rem text-center">
+      <Card title={pokemon.name.toUpperCase()} className="w-25rem text-center pokemon-name">
         <img
-        //   src={pokemon.sprites.front_default}
-        src={pokemon.sprites.other["official-artwork"].front_default}
+          src={pokemon.sprites.other["official-artwork"].front_default}
           alt={pokemon.name}
           style={{ width: "150px" }}
         />
 
         <p><strong>Altura:</strong> {pokemon.height}</p>
         <p><strong>Peso:</strong> {pokemon.weight}</p>
-
-        <div className="flex justify-content-center gap-2 mt-3">
-          {pokemon.types.map((t) => (
-            <Tag key={t.type.name} value={t.type.name} />
-          ))}
+        <div>
+        {pokemon.types.map((t) => (
+            <span key={t.type.name} className={`type-${t.type.name}`}>
+              <span key={t.type.name} >{t.type.name}</span>
+            </span>
+          ))
+        }
         </div>
-      </Card>
+     </Card>
     </div>
   );
 }
