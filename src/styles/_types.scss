@@ -20,7 +20,7 @@ $type-colors: (
 );
 
 @each $type, $color in $type-colors {
-  .type-#{$type} {
+  .details-types .type-#{$type} {
     background-color: $color;
     color: white;
     padding: 0.3rem 0.6rem;

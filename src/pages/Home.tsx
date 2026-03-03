@@ -1,54 +1,129 @@
 import { useEffect, useState } from "react";
-import { getPokemons } from "../services/pokemonService";
 import PokemonCard from "../components/PokemonCard";
 import { Paginator } from "primereact/paginator";
-
+import { useSearchParams } from "react-router-dom";
 import type { PokemonListItem } from "../types/pokemon";
+import SkeletonCard from "../components/SkeletonCard";
+import { InputText } from "primereact/inputtext";
+import { getPokemons, getPokemonByName } from "../services/pokemonService";
 import "./Home.scss";
 
-
-
 export default function Home() {
-const [pokemons, setPokemons] = useState<PokemonListItem[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const searchParam = searchParams.get("search") || "";
+  const page = Number(searchParams.get("page")) || 1;
+
+  const [search, setSearch] = useState(searchParam);
+  const [loading, setLoading] = useState(true);
+  const [pokemons, setPokemons] = useState<PokemonListItem[]>([]);
   const [total, setTotal] = useState(0);
-  const [first, setFirst] = useState(0);
 
   const rows = 30;
 
+  // Mantém input sincronizado com URL
   useEffect(() => {
-    loadPokemons();
-  }, [first]);
+    setSearch(searchParam);
+  }, [searchParam]);
 
-  const loadPokemons = async () => {
-    const data = await getPokemons(rows, first);
-    setPokemons(data.results);
-    setTotal(data.count);
+  useEffect(() => {
+    setLoading(true);
+
+    // 🔎 MODO BUSCA
+    if (searchParam) {
+      getPokemonByName(searchParam.toLowerCase())
+        .then((result) => {
+          const adapted: PokemonListItem = {
+            name: result.name,
+            url: `https://pokeapi.co/api/v2/pokemon/${result.id}/`
+          };
+
+          setPokemons([adapted]);
+          setTotal(1);
+        })
+        .catch(() => {
+          setPokemons([]);
+          setTotal(0);
+        })
+        .finally(() => setLoading(false));
+
+      return;
+    }
+
+    // 📄 MODO LISTAGEM NORMAL
+    const offset = (page - 1) * rows;
+
+    getPokemons(rows, offset)
+      .then((data) => {
+        setPokemons(data.results);
+        setTotal(data.count);
+      })
+      .finally(() => setLoading(false));
+
+  }, [page, searchParam]);
+
+  const handleSearch = () => {
+    if (!search.trim()) {
+      setSearchParams({ page: "1" });
+      return;
+    }
+
+    setSearchParams({
+      search: search.toLowerCase(),
+      page: "1"
+    });
+  };
+
+  const onPageChange = (event: any) => {
+    const newPage = event.page + 1;
+
+    setSearchParams({
+      page: newPage.toString()
+    });
   };
 
   return (
     <div className="pokedex-page">
-
       <h1 className="pokedex-title">Pokédex</h1>
-      <Paginator
-        first={first}
-        rows={rows}
-        totalRecords={total}
-        onPageChange={(e) => setFirst(e.first)}
-      />
+
+      <div className="search-bar">
+        <InputText
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar Pokémon..."
+          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+        />
+      </div>
+
+      {!searchParam && (
+        <Paginator
+          first={(page - 1) * rows}
+          rows={rows}
+          totalRecords={total}
+          onPageChange={onPageChange}
+        />
+      )}
+
       <div className="pokedex-container">
-        <div className="pokemon-grid">
-          {pokemons.map((pokemon) => (
-            <PokemonCard key={pokemon.name} pokemon={pokemon} />
-          ))}
+        <div className={`pokemon-grid ${!loading ? "loaded" : ""}`}>
+          {loading
+            ? Array.from({ length: rows }).map((_, i) => (
+                <SkeletonCard key={i} />
+              ))
+            : pokemons.map((pokemon) => (
+                <PokemonCard key={pokemon.name} pokemon={pokemon} />
+              ))}
         </div>
       </div>
 
-      <Paginator
-        first={first}
-        rows={rows}
-        totalRecords={total}
-        onPageChange={(e) => setFirst(e.first)}
-      />
+      {!searchParam && (
+        <Paginator
+          first={(page - 1) * rows}
+          rows={rows}
+          totalRecords={total}
+          onPageChange={onPageChange}
+        />
+      )}
     </div>
   );
 }

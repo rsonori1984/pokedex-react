@@ -11,3 +11,67 @@
   --card-bg: #1e1e1e;
   --primary-color: #ff6b6b;
 }
+
+.dark {
+  --bg-color: #0f172a;
+
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(255, 0, 150, 0.25),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      rgba(0, 200, 255, 0.25),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(100, 255, 200, 0.15),
+      transparent 50%
+    ),
+    #0f172a;
+
+  min-height: 100vh;
+}
+
+.p-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.p-skeleton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  height: 100%;
+  width: 150%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    left: 150%;
+  }
+}
+
+.dark .p-skeleton {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dark .p-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+}

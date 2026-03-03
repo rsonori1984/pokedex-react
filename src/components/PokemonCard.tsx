@@ -11,17 +11,22 @@ import "./PokemonCard.scss";
 interface PokemonCardProps {
   pokemon: PokemonListItem;
 }
+interface DetailedPokemonCardProps {
+  pokemontype: PokemonDetails;
+}
 
-export default function PokemonCard({ pokemon }: PokemonCardProps) {
+export default function PokemonCard({ pokemon }: PokemonCardProps,pokemontype?: DetailedPokemonCardProps) {
   const navigate = useNavigate();
-const getIdFromUrl = (url: string): string => {
-  const parts = url.split("/");
-  return parts[parts.length - 2];
-};
+  const getIdFromUrl = (url: string): string => {
+    const parts = url.split("/");
+    return parts[parts.length - 2];
+  };
 
 const id = getIdFromUrl(pokemon.url);
   return (
-    <Card title={pokemon.name} className="m-2 pokemon-card">
+    <Card title={pokemon.name} 
+    className={`m-2 pokemon-card`}>
+      <p>#{id}</p>
         <img
           src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`}
           alt={pokemon.name}

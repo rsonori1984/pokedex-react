@@ -1,7 +1,7 @@
 export interface PokemonListItem {
   name: string;
   url: string;
-  sprites: PokemonSprites;
+  // sprites: PokemonSprites;
 }
 
 export interface PokemonListResponse {
@@ -35,4 +35,11 @@ export interface PokemonDetails {
   weight: number;
   sprites: PokemonSprites;
   types: PokemonType[];
+  stats: {
+  base_stat: number;
+  stat: {
+    name: string;
+  };
+}[];
 }
+
