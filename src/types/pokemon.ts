@@ -35,11 +35,27 @@ export interface PokemonDetails {
   weight: number;
   sprites: PokemonSprites;
   types: PokemonType[];
+  moves: {
+    move: {
+      name: string;
+      url: string;
+    };
+    version_group_details: {
+      level_learned_at: number;
+      move_learn_method: {
+        name: string;
+        url: string;
+      };
+      version_group: {
+        name: string;
+        url: string;
+      };
+    }[];
+  }[];
   stats: {
-  base_stat: number;
-  stat: {
-    name: string;
-  };
-}[];
+    base_stat: number;
+    stat: {
+      name: string;
+    };
+  }[];
 }
-

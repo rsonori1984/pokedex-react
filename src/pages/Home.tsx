@@ -86,14 +86,41 @@ export default function Home() {
     <div className="pokedex-page">
       <h1 className="pokedex-title">Pokédex</h1>
 
-      <div className="search-bar">
+      {/* <div className="search-bar">
         <InputText
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar Pokémon..."
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
         />
-      </div>
+      </div> */}
+<div className="search-bar">
+  <span className="p-input-icon-left p-input-icon-right">
+    <i
+      className="pi pi-search search-icon"
+      onClick={handleSearch}
+    />
+    
+    <InputText
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      placeholder="Buscar Pokémon..."
+      onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+    />
+
+    {search && (
+      <i
+        className="pi pi-times clear-icon"
+        onClick={() => {
+          setSearch("");
+          setSearchParams({ page: "1" });
+        }}
+      />
+    )}
+  </span>
+</div>
+      
+      
 
       {!searchParam && (
         <Paginator

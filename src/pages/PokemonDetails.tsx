@@ -7,8 +7,8 @@ import { getPokemonByName } from "../services/pokemonService";
 import type { PokemonDetails as PokemonDetailsType } from "../types/pokemon";
 import "./PokemonDetails.scss";
 import { ProgressBar } from "primereact/progressbar";
-
-
+import { TabView, TabPanel } from "primereact/tabview";
+import { useMemo } from "react";
 
 export default function PokemonDetails() {
   const { name } = useParams<{ name: string }>();
@@ -34,6 +34,26 @@ export default function PokemonDetails() {
 
     load();
   }, [name]);
+
+  const levelUpMoves = useMemo(() => {
+    if (!pokemon) return [];
+
+    return pokemon.moves
+      .flatMap((m) =>
+        m.version_group_details
+          .filter(
+            (v) =>
+              v.move_learn_method.name === "level-up"
+             &&
+              v.version_group.name === "red-blue",
+          )
+          .map((v) => ({
+            name: m.move.name,
+            level: v.level_learned_at,
+          })),
+      )
+      .sort((a, b) => a.level - b.level);
+  }, [pokemon]);
 
   if (loading) {
     return (
@@ -61,48 +81,60 @@ export default function PokemonDetails() {
         title={`#${pokemon.id.toString().padStart(3, "0")} ${pokemon.name.toUpperCase()}`}
       >
         <img
-          src={
-            pokemon.sprites.other["official-artwork"].front_default
-          }
+          src={pokemon.sprites.other["official-artwork"].front_default}
           alt={pokemon.name}
           className="details-image"
         />
 
-        <div className="details-info">
-          <p><strong>Altura:</strong> {pokemon.height}</p>
-          <p><strong>Peso:</strong> {pokemon.weight}</p>
-        </div>
+        <TabView>
+          <TabPanel header="Info">
+            <div className="details-types">
+              {pokemon.types.map((t) => (
+                <span key={t.type.name} className={`type-${t.type.name}`}>
+                  {t.type.name}
+                </span>
+              ))}
+            </div>
+            <div className="info-section">
+              <p>
+                <strong>Altura:</strong> {pokemon.height}
+              </p>
+              <p>
+                <strong>Peso:</strong> {pokemon.weight}
+              </p>
+            </div>
+          </TabPanel>
 
-        <div className="details-types">
-          {pokemon.types.map((t) => (
-            <span
-              key={t.type.name}
-              className={`type-${t.type.name}`}
-            >
-              {t.type.name}
-            </span>
-          ))}
-        </div>
+          <TabPanel header="Stats">
+            <div className="stats-section">
+              {pokemon.stats.map((stat) => (
+                <div key={stat.stat.name} className="stat-row">
+                  <span>{stat.stat.name.toUpperCase()}</span>
+                  <div className="stat-bar">
+                    <div
+                      className="stat-fill"
+                      style={{ width: `${stat.base_stat}%` }}
+                    />
+                  </div>
+                  <span>{stat.base_stat}</span>
+                </div>
+              ))}
+            </div>
+          </TabPanel>
+          <TabPanel header="Moves">
+            <div className="moves-list">
+              {levelUpMoves.length === 0 && <p>Nenhum golpe por level-up.</p>}
 
-<div className="details-stats">
-  {pokemon.stats.map((stat) => (
-    <div key={stat.stat.name} className="stat-row">
-      <span className="stat-name">
-        {stat.stat.name.toUpperCase()}
-      </span>
-
-      <ProgressBar
-        value={stat.base_stat}
-        showValue={false}
-        style={{ height: "8px" }}
-      />
-
-      <span className="stat-value">
-        {stat.base_stat}
-      </span>
-    </div>
-  ))}
-</div>
+              {levelUpMoves.map((move) => (
+                <div key={move.name + move.level} className="move-row">
+                  <span className="move-level">Lv {move.level}</span>
+                  <span className="move-name">{move.name}</span>
+                  <span className="move-game">{pokemon.moves[0]?.version_group_details[0]?.version_group.name}</span>
+                </div>
+              ))}
+            </div>
+          </TabPanel>
+        </TabView>
       </Card>
     </div>
   );

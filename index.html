@@ -6,6 +6,13 @@
      <link rel="icon" type="image/png" href="/src/assets/imgs/pokemon-go.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>pokedex-react</title>
+
+    <script>
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) {
+    document.body.classList.add(savedTheme);
+  }
+</script>
   </head>
   <body>
     <div id="root"></div>
