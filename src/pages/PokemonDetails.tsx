@@ -4,26 +4,50 @@ import { Card } from "primereact/card";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Button } from "primereact/button";
 import { getPokemonByName } from "../services/pokemonService";
-import type { PokemonDetails as PokemonDetailsType } from "../types/pokemon";
+import type {
+  PokemonDetails as PokemonDetailsType,
+  MoveInfo,
+} from "../types/pokemon";
 import "./PokemonDetails.scss";
 import { ProgressBar } from "primereact/progressbar";
 import { TabView, TabPanel } from "primereact/tabview";
-import { useMemo } from "react";
+// import { useMemo } from "react";
+import { getEvolutionChain } from "../services/pokemonService";
 
 export default function PokemonDetails() {
   const { name } = useParams<{ name: string }>();
   const navigate = useNavigate();
-
+  const [movesByGame, setMovesByGame] = useState<Record<string, MoveInfo[]>>(
+    {},
+  );
   const [pokemon, setPokemon] = useState<PokemonDetailsType | null>(null);
   const [loading, setLoading] = useState(true);
   const primaryType = pokemon?.types[0].type.name || null;
 
-  useEffect(() => {
-    async function load() {
-      if (!name) return;
+  function extractEvolutionNames(chain: any): string[] {
+    const evolutions: string[] = [];
 
+    function traverse(node: any) {
+      evolutions.push(node.species.name);
+
+      node.evolves_to.forEach((e: any) => {
+        traverse(e);
+      });
+    }
+
+    traverse(chain);
+
+    return evolutions;
+  }
+
+  const [evolutions, setEvolutions] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!name) return;
+
+    async function load() {
       try {
-        const data = await getPokemonByName(name);
+        const data = await getPokemonByName(name!);
         setPokemon(data);
       } catch (error) {
         console.error(error);
@@ -34,26 +58,78 @@ export default function PokemonDetails() {
 
     load();
   }, [name]);
+  useEffect(() => {
+    if (!name) return;
 
-  const levelUpMoves = useMemo(() => {
-    if (!pokemon) return [];
+    async function loadEvolution() {
+      try {
+        const evoData = await getEvolutionChain(name!);
+        const names = extractEvolutionNames(evoData.chain);
+        setEvolutions(names);
+      } catch (error) {
+        console.error("Erro ao carregar evolução", error);
+      }
+    }
 
-    return pokemon.moves
-      .flatMap((m) =>
-        m.version_group_details
-          .filter(
-            (v) =>
-              v.move_learn_method.name === "level-up"
-             &&
-              v.version_group.name === "red-blue",
-          )
-          .map((v) => ({
-            name: m.move.name,
-            level: v.level_learned_at,
-          })),
-      )
-      .sort((a, b) => a.level - b.level);
+    loadEvolution();
+  }, [name]);
+  function buildMovesByGame(pokemon: PokemonDetailsType) {
+    const map: Record<string, MoveInfo[]> = {};
+
+    pokemon.moves.forEach((m) => {
+      m.version_group_details.forEach((v) => {
+        if (v.move_learn_method.name !== "level-up") return;
+
+        const game = v.version_group.name;
+
+        if (!map[game]) {
+          map[game] = [];
+        }
+
+        map[game].push({
+          level: v.level_learned_at,
+          name: m.move.name,
+        });
+      });
+    });
+
+    Object.keys(map).forEach((game) => {
+      map[game].sort((a, b) => a.level - b.level);
+    });
+
+    return map;
+  }
+
+  useEffect(() => {
+    if (!pokemon) return;
+
+    const map = buildMovesByGame(pokemon);
+
+    setMovesByGame(map);
   }, [pokemon]);
+  // const levelUpMoves = useMemo(() => {
+  //   if (!pokemon) return [];
+
+  //   return pokemon.moves
+  //     .flatMap((m) =>
+  //       m.version_group_details
+  //         .filter(
+  //           (v) =>
+  //             v.move_learn_method.name === "level-up"
+  //            &&
+  //             v.version_group.name === "red-blue",
+  //         )
+  //         .map((v) => ({
+  //           name: m.move.name,
+  //           level: v.level_learned_at,
+  //         })),
+  //     )
+  //     .sort((a, b) => a.level - b.level);
+  // }, [pokemon]);
+
+  function getSprite(name: string) {
+  return `https://img.pokemondb.net/sprites/home/normal/${name}.png`;
+}
 
   if (loading) {
     return (
@@ -122,6 +198,59 @@ export default function PokemonDetails() {
             </div>
           </TabPanel>
           <TabPanel header="Moves">
+            {Object.entries(movesByGame).map(([game, moves]) => (
+              <div key={game} className="game-section">
+                <h3>{game.toUpperCase()}</h3>
+
+                {moves.map((move) => (
+                  <div key={move.name + move.level} className="move-row">
+                    <span>Lv {move.level}</span>
+
+                    <span>{move.name.replace(/-/g, " ")}</span>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </TabPanel>
+          <TabPanel header="Evolution">
+
+  <div className="evolution-chain">
+
+    {evolutions.map((evo, index) => (
+
+      <div key={evo} className="evolution-item">
+
+        <img
+          src={getSprite(evo)}
+          alt={evo}
+          className="evolution-image"
+        />
+
+        <span className="evolution-name">
+          {evo.toUpperCase()}
+        </span>
+
+        {index < evolutions.length - 1 && (
+          <span className="evolution-arrow">→</span>
+        )}
+
+      </div>
+
+    ))}
+
+  </div>
+
+</TabPanel>
+          {/* <TabPanel header="Evolution">
+            <div className="evolution-chain">
+              {evolutions.map((evo) => (
+                <div key={evo} className="evolution-item">
+                  {evo}
+                </div>
+              ))}
+            </div>
+          </TabPanel> */}
+          {/* <TabPanel header="Moves">
             <div className="moves-list">
               {levelUpMoves.length === 0 && <p>Nenhum golpe por level-up.</p>}
 
@@ -133,7 +262,7 @@ export default function PokemonDetails() {
                 </div>
               ))}
             </div>
-          </TabPanel>
+          </TabPanel> */}
         </TabView>
       </Card>
     </div>

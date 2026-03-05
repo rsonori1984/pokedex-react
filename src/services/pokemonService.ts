@@ -25,6 +25,22 @@ export const getPokemonByName = async (
   return response.data;
 };
 
+export async function getEvolutionChain(pokemonName: string) {
+  // 1 - pegar species
+  const pokemon = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonName}`)
+  const pokemonData = await pokemon.json()
+
+  const speciesRes = await fetch(pokemonData.species.url)
+  const speciesData = await speciesRes.json()
+
+  // 2 - pegar evolution chain
+  const evoRes = await fetch(speciesData.evolution_chain.url)
+  const evoData = await evoRes.json()
+
+  return evoData
+}
+
+
 
 // import axios from "axios";
 
