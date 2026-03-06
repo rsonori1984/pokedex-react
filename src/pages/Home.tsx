@@ -19,7 +19,7 @@ export default function Home() {
   const [pokemons, setPokemons] = useState<PokemonListItem[]>([]);
   const [total, setTotal] = useState(0);
 
-  const rows = 30;
+  const limit = 30;
 
   // Mantém input sincronizado com URL
   useEffect(() => {
@@ -29,6 +29,15 @@ export default function Home() {
   useEffect(() => {
     setLoading(true);
 
+    // 📄 MODO LISTAGEM NORMAL
+    const offset = (page - 1) * limit;
+
+    getPokemons(limit, offset)
+      .then((data) => {
+        setPokemons(data.results);
+        setTotal(data.count);
+      })
+      .finally(() => setLoading(false));
     // 🔎 MODO BUSCA
     if (searchParam) {
       getPokemonByName(searchParam.toLowerCase())
@@ -49,16 +58,6 @@ export default function Home() {
 
       return;
     }
-
-    // 📄 MODO LISTAGEM NORMAL
-    const offset = (page - 1) * rows;
-
-    getPokemons(rows, offset)
-      .then((data) => {
-        setPokemons(data.results);
-        setTotal(data.count);
-      })
-      .finally(() => setLoading(false));
   }, [page, searchParam]);
 
   const handleSearch = () => {
@@ -90,12 +89,12 @@ export default function Home() {
 
           <InputText
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(search) => setSearch(search.target.value)}
             placeholder="Buscar Pokémon..."
-            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            onKeyDown={(search) => search.key === "Enter" && handleSearch()}
           />
 
-          {search && (
+          {search.length >= 3 && (
             <i
               className="pi pi-times clear-icon"
               onClick={() => {
@@ -109,8 +108,8 @@ export default function Home() {
 
       {!searchParam && (
         <Paginator
-          first={(page - 1) * rows}
-          rows={rows}
+          first={(page - 1) * limit}
+          rows={limit}
           totalRecords={total}
           onPageChange={onPageChange}
         />
@@ -119,7 +118,7 @@ export default function Home() {
       <div className="pokedex-container">
         <div className={`pokemon-grid ${!loading ? "loaded" : ""}`}>
           {loading
-            ? Array.from({ length: rows }).map((_, i) => (
+            ? Array.from({ length: limit }).map((_, i) => (
                 <SkeletonCard key={i} />
               ))
             : pokemons.map((pokemon) => (
@@ -130,8 +129,8 @@ export default function Home() {
 
       {!searchParam && (
         <Paginator
-          first={(page - 1) * rows}
-          rows={rows}
+          first={(page - 1) * limit}
+          rows={limit}
           totalRecords={total}
           onPageChange={onPageChange}
         />

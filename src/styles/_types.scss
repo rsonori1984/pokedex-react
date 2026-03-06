@@ -16,7 +16,7 @@ $type-colors: (
   dragon: #7037ff,
   dark: #75574c,
   steel: #b7b9d0,
-  flying: #a891ec
+  flying: #a891ec,
 );
 
 @each $type, $color in $type-colors {

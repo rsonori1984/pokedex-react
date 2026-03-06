@@ -6,8 +6,8 @@ const api = axios.create({
 });
 
 export const getPokemons = async (
-  limit = 100,
-  offset = 0,
+  limit:number = 30,
+  offset: number = 0,
 ): Promise<PokemonListResponse> => {
   const response = await api.get<PokemonListResponse>(
     `/pokemon?limit=${limit}&offset=${offset}`,
