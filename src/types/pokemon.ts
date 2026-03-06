@@ -60,6 +60,6 @@ export interface PokemonDetails {
   }[];
 }
 export type MoveInfo = {
-  level: number
-  name: string
-}
+  level: number;
+  name: string;
+};

@@ -9,7 +9,9 @@
 
   opacity: 0;
   transform: translateY(10px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
 }
 
 .pokemon-grid.loaded {
@@ -60,9 +62,10 @@
   }
 }
 
-.dark{
-  .search-bar{
-    .search-icon, .clear-icon {
+.dark {
+  .search-bar {
+    .search-icon,
+    .clear-icon {
       filter: invert(1);
     }
   }

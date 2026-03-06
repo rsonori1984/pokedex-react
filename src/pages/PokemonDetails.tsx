@@ -13,6 +13,7 @@ import { ProgressBar } from "primereact/progressbar";
 import { TabView, TabPanel } from "primereact/tabview";
 // import { useMemo } from "react";
 import { getEvolutionChain } from "../services/pokemonService";
+import { Accordion, AccordionTab } from "primereact/accordion";
 
 export default function PokemonDetails() {
   const { name } = useParams<{ name: string }>();
@@ -23,15 +24,19 @@ export default function PokemonDetails() {
   const [pokemon, setPokemon] = useState<PokemonDetailsType | null>(null);
   const [loading, setLoading] = useState(true);
   const primaryType = pokemon?.types[0].type.name || null;
+  function extractEvolutionNames(chain: any): Evolution[] {
+    const evolutions: Evolution[] = [];
 
-  function extractEvolutionNames(chain: any): string[] {
-    const evolutions: string[] = [];
-
-    function traverse(node: any) {
-      evolutions.push(node.species.name);
+    function traverse(node: any, minLevel: number | null = null) {
+      evolutions.push({
+        name: node.species.name,
+        minLevel: minLevel,
+      });
 
       node.evolves_to.forEach((e: any) => {
-        traverse(e);
+        const level = e.evolution_details?.[0]?.min_level ?? null;
+
+        traverse(e, level);
       });
     }
 
@@ -39,8 +44,28 @@ export default function PokemonDetails() {
 
     return evolutions;
   }
+  // function extractEvolutionNames(chain: any): string[] {
+  //   const evolutions: string[] = [];
 
-  const [evolutions, setEvolutions] = useState<string[]>([]);
+  //   function traverse(node: any) {
+  //     evolutions.push(node.species.name);
+
+  //     node.evolves_to.forEach((e: any) => {
+  //       traverse(e);
+  //     });
+  //   }
+
+  //   traverse(chain);
+
+  //   return evolutions;
+  // }
+
+  type Evolution = {
+    name: string;
+    minLevel: number | null;
+  };
+
+  const [evolutions, setEvolutions] = useState<Evolution[]>([]);
 
   useEffect(() => {
     if (!name) return;
@@ -128,8 +153,8 @@ export default function PokemonDetails() {
   // }, [pokemon]);
 
   function getSprite(name: string) {
-  return `https://img.pokemondb.net/sprites/home/normal/${name}.png`;
-}
+    return `https://img.pokemondb.net/sprites/home/normal/${name}.png`;
+  }
 
   if (loading) {
     return (
@@ -198,7 +223,20 @@ export default function PokemonDetails() {
             </div>
           </TabPanel>
           <TabPanel header="Moves">
-            {Object.entries(movesByGame).map(([game, moves]) => (
+            <Accordion activeIndex={0}>
+              {Object.entries(movesByGame).map(([game, moves]) => (
+                <AccordionTab key={game} header={game.toUpperCase()}>
+                  {moves.map((move) => (
+                    <div key={move.name + move.level} className="move-row">
+                      <span>Lv {move.level}</span>
+
+                      <span>{move.name.replace(/-/g, " ")}</span>
+                    </div>
+                  ))}
+                </AccordionTab>
+              ))}
+            </Accordion>
+            {/* {Object.entries(movesByGame).map(([game, moves]) => (
               <div key={game} className="game-section">
                 <h3>{game.toUpperCase()}</h3>
 
@@ -210,9 +248,35 @@ export default function PokemonDetails() {
                   </div>
                 ))}
               </div>
-            ))}
+            ))} */}
           </TabPanel>
+
           <TabPanel header="Evolution">
+            <div className="evolution-chain">
+              {evolutions.map((evo, index) => (
+                <div key={evo.name} className="evolution-item">
+                  <img
+                    src={`https://img.pokemondb.net/sprites/home/normal/${evo.name}.png`}
+                    alt={evo.name}
+                    className="evolution-image"
+                  />
+
+                  <span className="evolution-name">
+                    {evo.name.toUpperCase()}
+                  </span>
+
+                  {evo.minLevel && (
+                    <span className="evolution-level">Lv {evo.minLevel}</span>
+                  )}
+
+                  {index < evolutions.length - 1 && (
+                    <span className="evolution-arrow">→</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </TabPanel>
+          {/* <TabPanel header="Evolution">
 
   <div className="evolution-chain">
 
@@ -240,7 +304,7 @@ export default function PokemonDetails() {
 
   </div>
 
-</TabPanel>
+</TabPanel> */}
           {/* <TabPanel header="Evolution">
             <div className="evolution-chain">
               {evolutions.map((evo) => (

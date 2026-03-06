@@ -35,7 +35,7 @@ export default function Home() {
         .then((result) => {
           const adapted: PokemonListItem = {
             name: result.name,
-            url: `https://pokeapi.co/api/v2/pokemon/${result.id}/`
+            url: `https://pokeapi.co/api/v2/pokemon/${result.id}/`,
           };
 
           setPokemons([adapted]);
@@ -59,7 +59,6 @@ export default function Home() {
         setTotal(data.count);
       })
       .finally(() => setLoading(false));
-
   }, [page, searchParam]);
 
   const handleSearch = () => {
@@ -70,7 +69,7 @@ export default function Home() {
 
     setSearchParams({
       search: search.toLowerCase(),
-      page: "1"
+      page: "1",
     });
   };
 
@@ -78,49 +77,35 @@ export default function Home() {
     const newPage = event.page + 1;
 
     setSearchParams({
-      page: newPage.toString()
+      page: newPage.toString(),
     });
   };
 
   return (
     <div className="pokedex-page">
       <h1 className="pokedex-title">Pokédex</h1>
+      <div className="search-bar">
+        <span className="p-input-icon-left p-input-icon-right">
+          <i className="pi pi-search search-icon" onClick={handleSearch} />
 
-      {/* <div className="search-bar">
-        <InputText
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar Pokémon..."
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-        />
-      </div> */}
-<div className="search-bar">
-  <span className="p-input-icon-left p-input-icon-right">
-    <i
-      className="pi pi-search search-icon"
-      onClick={handleSearch}
-    />
-    
-    <InputText
-      value={search}
-      onChange={(e) => setSearch(e.target.value)}
-      placeholder="Buscar Pokémon..."
-      onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-    />
+          <InputText
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar Pokémon..."
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+          />
 
-    {search && (
-      <i
-        className="pi pi-times clear-icon"
-        onClick={() => {
-          setSearch("");
-          setSearchParams({ page: "1" });
-        }}
-      />
-    )}
-  </span>
-</div>
-      
-      
+          {search && (
+            <i
+              className="pi pi-times clear-icon"
+              onClick={() => {
+                setSearch("");
+                setSearchParams({ page: "1" });
+              }}
+            />
+          )}
+        </span>
+      </div>
 
       {!searchParam && (
         <Paginator
