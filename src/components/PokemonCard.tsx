@@ -28,8 +28,14 @@ export default function PokemonCard(
   return (
     <Card title={pokemon.name} className={`m-2 pokemon-card`}>
       <p>#{id}</p>
-      <img
+      {/* <img
         src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`}
+        alt={pokemon.name}
+        className="pokemon-image"
+      /> */}
+
+      <img
+        src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`}
         alt={pokemon.name}
         className="pokemon-image"
       />
