@@ -1,7 +1,7 @@
 import { Card } from "primereact/card";
 import { Button } from "primereact/button";
 import { useNavigate } from "react-router-dom";
-import type { PokemonListItem, PokemonDetails } from "../types/pokemon";
+import type { PokemonListItem } from "../types/pokemon";
 // import { useEffect, useState } from 'react';
 // import { getPokemonByName } from '../services/pokemonService';
 // import { ProgressSpinner } from "primereact/progressspinner";
@@ -10,13 +10,8 @@ import "./PokemonCard.scss";
 interface PokemonCardProps {
   pokemon: PokemonListItem;
 }
-interface DetailedPokemonCardProps {
-  pokemontype: PokemonDetails;
-}
-
 export default function PokemonCard(
-  { pokemon }: PokemonCardProps,
-  pokemontype?: DetailedPokemonCardProps,
+  { pokemon }: PokemonCardProps
 ) {
   const navigate = useNavigate();
   const getIdFromUrl = (url: string): string => {
