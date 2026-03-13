@@ -7,7 +7,7 @@ import SkeletonCard from "../components/SkeletonCard";
 import { InputText } from "primereact/inputtext";
 import { getPokemons, getPokemonByName } from "../services/pokemonService";
 import "./Home.scss";
-import Weather from "../components/Weather";
+// import Weather from "../components/Weather";
 
 export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -83,9 +83,6 @@ export default function Home() {
 
   return (
     <div className="pokedex-page">
-      <header>
-        <Weather />
-      </header>
       <h1 className="pokedex-title">Pokédex</h1>
       <div className="search-bar">
         <span className="p-input-icon-left p-input-icon-right">
