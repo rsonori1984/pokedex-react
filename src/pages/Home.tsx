@@ -4,12 +4,19 @@ import { Paginator } from "primereact/paginator";
 import { useSearchParams } from "react-router-dom";
 import type { PokemonListItem } from "../types/pokemon";
 import SkeletonCard from "../components/SkeletonCard";
-import { InputText } from "primereact/inputtext";
-import { getPokemons, getPokemonByName } from "../services/pokemonService";
+// import { InputText } from "primereact/inputtext";
 import "./Home.scss";
+import { AutoComplete } from "primereact/autocomplete";
+import {
+  getPokemons,
+  getPokemonByName,
+  getPokemonNames,
+} from "../services/pokemonService";
 // import Weather from "../components/Weather";
 
 export default function Home() {
+  const [pokemonNames, setPokemonNames] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const searchParam = searchParams.get("search") || "";
@@ -26,6 +33,12 @@ export default function Home() {
   useEffect(() => {
     setSearch(searchParam);
   }, [searchParam]);
+
+  useEffect(() => {
+    getPokemonNames().then((result) => {
+      setPokemonNames(result.map((pokemon) => pokemon.name));
+    });
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -61,17 +74,17 @@ export default function Home() {
     }
   }, [page, searchParam]);
 
-  const handleSearch = () => {
-    if (!search.trim()) {
-      setSearchParams({ page: "1" });
-      return;
-    }
+  // const handleSearch = () => {
+  //   if (!search.trim()) {
+  //     setSearchParams({ page: "1" });
+  //     return;
+  //   }
 
-    setSearchParams({
-      search: search.toLowerCase(),
-      page: "1",
-    });
-  };
+  //   setSearchParams({
+  //     search: search.toLowerCase(),
+  //     page: "1",
+  //   });
+  // };
 
   const onPageChange = (event: any) => {
     const newPage = event.page + 1;
@@ -81,18 +94,57 @@ export default function Home() {
     });
   };
 
+  const searchPokemon = (event: { query: string }) => {
+    const query = event.query.toLowerCase();
+
+    const filtered = pokemonNames
+      // .filter((name) => name.startsWith(query))
+      .filter((name) => name.includes(query))
+      .slice(0, 10);
+
+    setSuggestions(filtered);
+  };
+
+  const handleSearch = (value?: string) => {
+    const term = (value ?? search).trim().toLowerCase();
+
+    if (!term) {
+      setSearchParams({ page: "1" });
+      return;
+    }
+
+    setSearchParams({
+      search: term,
+      page: "1",
+    });
+  };
+
   return (
     <div className="pokedex-page">
       <h1 className="pokedex-title">Pokédex</h1>
       <div className="search-bar">
         <span className="p-input-icon-left p-input-icon-right">
-          <i className="pi pi-search search-icon" onClick={handleSearch} />
+          {/*<i className="pi pi-search search-icon" onClick={handleSearch} />*/}
 
-          <InputText
+          {/* <InputText
             value={search}
             onChange={(search) => setSearch(search.target.value)}
             placeholder="Buscar Pokémon..."
             onKeyDown={(search) => search.key === "Enter" && handleSearch()}
+          /> */}
+          <AutoComplete
+            value={search}
+            suggestions={suggestions}
+            completeMethod={searchPokemon}
+            onChange={(e) => setSearch(e.value)}
+            onSelect={(e) => handleSearch(e.value)}
+            placeholder="Buscar Pokémon..."
+            dropdown
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSearch();
+              }
+            }}
           />
 
           {search.length >= 3 && (
